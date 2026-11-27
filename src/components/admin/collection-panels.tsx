@@ -1472,15 +1472,6 @@ export function EducationManager({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Score / CGPA (Optional)</Label>
-                <Input
-                  value={editing.score}
-                  onChange={(e) =>
-                    setEditing({ ...editing, score: e.target.value })
-                  }
-                />
-              </div>
-              <div className="space-y-1.5">
                 <Label>Status Badge (Optional)</Label>
                 <Input
                   value={editing.status_badge}
@@ -1556,7 +1547,6 @@ export function EducationManager({
               <p className="text-xs text-[var(--text-secondary)]">
                 {edu.institution}
                 {edu.university ? ` · ${edu.university}` : ""}
-                {edu.score ? ` · ${edu.score}` : ""}
               </p>
             </div>
 

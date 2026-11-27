@@ -182,7 +182,7 @@ create table if not exists public.website_settings (
   show_interests boolean not null default true,
   show_contact boolean not null default true,
   hero_primary_cta_label text not null default 'Explore My Work',
-  hero_secondary_cta_label text not null default 'Download My CV',
+  hero_secondary_cta_label text not null default '',
   hero_connect_cta_label text not null default 'Let''s Connect',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -397,8 +397,8 @@ values (
   'https://www.linkedin.com/in/vishalkumarsingh-hsb',
   'https://github.com/rajputvishalsingh24',
   '/images/vishal-profile.jpeg',
-  '/api/cv',
-  'Vishal_Kumar_Singh_CV.pdf',
+  null,
+  null,
   '[
     "MBA 2026–2028",
     "Product Management",
@@ -726,8 +726,8 @@ values
   'Mahatma Gandhi Kashi Vidyapith',
   '',
   '2022–2025',
-  'CGPA: 7.2',
-  'Completed',
+  '',
+  '',
   false,
   2,
   true
@@ -738,8 +738,8 @@ values
   'St. Mary''s School',
   '',
   '2022',
-  '63.2%',
-  'Completed',
+  '',
+  '',
   false,
   3,
   true
@@ -750,8 +750,8 @@ values
   'St. Mary''s School',
   '',
   '2020',
-  '67.5%',
-  'Completed',
+  '',
+  '',
   false,
   4,
   true

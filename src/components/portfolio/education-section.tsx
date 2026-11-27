@@ -89,7 +89,6 @@ export function EducationSection({
                           {edu.status_badge}
                         </Badge>
                       )}
-                      {edu.score && <Badge variant="outline">{edu.score}</Badge>}
                     </div>
                   </div>
                 </CardContent>

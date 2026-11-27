@@ -662,7 +662,7 @@ export function SettingsEditor({
           </div>
 
           {/* Hero CTA Labels */}
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="cta_primary">Hero Primary CTA</Label>
               <Input
@@ -670,20 +670,6 @@ export function SettingsEditor({
                 value={form.hero_primary_cta_label}
                 onChange={(e) =>
                   setForm({ ...form, hero_primary_cta_label: e.target.value })
-                }
-                required
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="cta_secondary">Hero CV CTA</Label>
-              <Input
-                id="cta_secondary"
-                value={form.hero_secondary_cta_label}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    hero_secondary_cta_label: e.target.value,
-                  })
                 }
                 required
               />

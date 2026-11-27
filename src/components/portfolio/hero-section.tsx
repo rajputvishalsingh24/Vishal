@@ -9,7 +9,6 @@ import {
   CalendarClock,
   ChevronDown,
   ChevronUp,
-  Download,
   MapPin,
   MessageSquare,
   Sparkles,
@@ -37,15 +36,6 @@ export function HeroSection({
   showOpportunityCard,
 }: HeroSectionProps) {
   const [oppExpanded, setOppExpanded] = useState(false);
-  const cvHref = profile.cv_url || "/api/cv";
-
-  const cvUpdatedLabel = profile.cv_updated_at
-    ? new Intl.DateTimeFormat("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      }).format(new Date(profile.cv_updated_at))
-    : null;
 
   return (
     <section
@@ -168,21 +158,6 @@ export function HeroSection({
                 </Button>
               </a>
 
-              <a
-                href={cvHref}
-                download={profile.cv_filename || "Vishal_Kumar_Singh_CV.pdf"}
-                className="w-full sm:w-auto"
-              >
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="w-full justify-center gap-2 sm:w-auto"
-                >
-                  <Download className="h-4 w-4" />
-                  {settings.hero_secondary_cta_label || "Download My CV"}
-                </Button>
-              </a>
-
               <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center">
                 <a href="#contact">
                   <Button
@@ -203,15 +178,6 @@ export function HeroSection({
                 />
               </div>
             </div>
-
-            {cvUpdatedLabel && (
-              <p className="mt-2.5 text-[11px] text-[var(--text-muted)]">
-                CV PDF accessible publicly · Latest CV update:{" "}
-                <span className="font-medium text-[var(--text-secondary)]">
-                  {cvUpdatedLabel}
-                </span>
-              </p>
-            )}
 
             {/* Professional Info Badges */}
             {profile.hero_badges.length > 0 && (

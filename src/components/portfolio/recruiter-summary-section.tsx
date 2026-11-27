@@ -4,7 +4,6 @@ import React from "react";
 import {
   ArrowRight,
   Briefcase,
-  Download,
   FolderKanban,
   GraduationCap,
   Mail,
@@ -38,7 +37,6 @@ export function RecruiterSummarySection({
     education.find((e) => e.is_highlighted) ?? education[0] ?? null;
   const primaryExp = experiences[0] ?? null;
   const topSkills = skills.flatMap((s) => s.items).slice(0, 8);
-  const cvHref = profile.cv_url || "/api/cv";
 
   return (
     <section
@@ -61,17 +59,6 @@ export function RecruiterSummarySection({
                 </div>
 
                 <div className="flex flex-wrap gap-2.5">
-                  <a
-                    href={cvHref}
-                    download={
-                      profile.cv_filename || "Vishal_Kumar_Singh_CV.pdf"
-                    }
-                  >
-                    <Button size="sm" className="gap-1.5">
-                      <Download className="h-3.5 w-3.5" />
-                      Download CV
-                    </Button>
-                  </a>
                   <a href="#contact">
                     <Button size="sm" variant="outline" className="gap-1.5">
                       <Mail className="h-3.5 w-3.5" />

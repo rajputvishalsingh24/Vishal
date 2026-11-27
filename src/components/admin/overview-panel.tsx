@@ -7,7 +7,6 @@ import {
   Briefcase,
   CheckCircle2,
   Clock,
-  FileText,
   FolderKanban,
   Globe,
   Inbox,
@@ -39,7 +38,6 @@ export type AdminTabKey =
   | "contact"
   | "inbox"
   | "media"
-  | "resume"
   | "analytics"
   | "history"
   | "settings";
@@ -62,7 +60,6 @@ export function OverviewPanel({
       done: Boolean(profile.full_name && profile.hero_headline),
     },
     { label: "Profile photograph", done: Boolean(profile.profile_image_url) },
-    { label: "CV / Resume PDF linked", done: Boolean(profile.cv_url) },
     { label: "Professional experience added", done: experiences.length > 0 },
     { label: "Project case studies added", done: projects.length > 0 },
     { label: "Skills & toolkit configured", done: skills.length > 0 },
@@ -171,8 +168,8 @@ export function OverviewPanel({
               </span>
             </div>
             <p className="mt-1.5 text-xs text-[var(--text-muted)]">
-              {extras.analytics.totalVisits} visits ·{" "}
-              {extras.analytics.cvDownloads} CV downloads
+              {extras.analytics.totalVisits} recorded visit
+              {extras.analytics.totalVisits === 1 ? "" : "s"}
             </p>
           </CardContent>
         </Card>
@@ -299,21 +296,6 @@ export function OverviewPanel({
                   <div className="text-sm font-semibold">Analytics</div>
                   <div className="text-[11px] text-[var(--text-muted)]">
                     Visits, top pages &amp; CV clicks
-                  </div>
-                </div>
-              </Button>
-
-              <Button
-                type="button"
-                variant="outline"
-                className="h-auto justify-start gap-3 p-3.5 text-left"
-                onClick={() => onNavigate("resume")}
-              >
-                <FileText className="h-4 w-4 shrink-0 text-[var(--accent)]" />
-                <div>
-                  <div className="text-sm font-semibold">Resume / CV PDF</div>
-                  <div className="text-[11px] text-[var(--text-muted)]">
-                    Replace downloadable PDF CV
                   </div>
                 </div>
               </Button>

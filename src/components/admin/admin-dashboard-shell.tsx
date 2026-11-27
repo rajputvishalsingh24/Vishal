@@ -11,7 +11,6 @@ import {
   Briefcase,
   Compass,
   ExternalLink,
-  FileText,
   FolderKanban,
   GraduationCap,
   Heart,
@@ -60,10 +59,7 @@ import {
   ProjectsManager,
   SkillsManager,
 } from "@/components/admin/collection-panels";
-import {
-  MediaLibraryPanel,
-  ResumeManagerPanel,
-} from "@/components/admin/media-cv-panels";
+import { MediaLibraryPanel } from "@/components/admin/media-cv-panels";
 import {
   AnalyticsPanel,
   ArticlesManager,
@@ -112,7 +108,6 @@ const SIDEBAR_GROUPS: Array<{
     heading: "Assets & Operations",
     items: [
       { key: "media", label: "Media Library", icon: ImageIcon },
-      { key: "resume", label: "Resume Management", icon: FileText },
       { key: "analytics", label: "Analytics", icon: BarChart3 },
       { key: "history", label: "History & Backup", icon: History },
       { key: "settings", label: "Website Settings", icon: Settings },
@@ -516,14 +511,6 @@ export function AdminDashboardShell({
                 onAssetsChange={(mediaAssets) =>
                   setExtras((prev) => ({ ...prev, mediaAssets }))
                 }
-              />
-            )}
-
-            {activeTab === "resume" && (
-              <ResumeManagerPanel
-                profile={data.profile}
-                onProfileSaved={(profile) => setData((d) => ({ ...d, profile }))}
-                onAssetUploaded={addMediaAsset}
               />
             )}
 

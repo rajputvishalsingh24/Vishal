@@ -1,21 +1,13 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import {
-  Copy,
-  Download,
-  FileText,
-  Loader2,
-  RotateCcw,
-  Trash2,
-  Upload,
-} from "lucide-react";
+import { Copy, FileText, Loader2, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatBytes, formatDateTime } from "@/lib/utils";
-import type { MediaAsset, MediaCategory, Profile } from "@/types/portfolio";
+import type { MediaAsset, MediaCategory } from "@/types/portfolio";
 
 const CATEGORY_FILTERS: Array<{ value: "all" | MediaCategory; label: string }> = [
   { value: "all", label: "All Assets" },
@@ -23,7 +15,6 @@ const CATEGORY_FILTERS: Array<{ value: "all" | MediaCategory; label: string }> =
   { value: "project", label: "Project Screenshots" },
   { value: "logo", label: "Company Logos" },
   { value: "certificate", label: "Certificates" },
-  { value: "cv", label: "CV / Resumes" },
 ];
 
 export function MediaLibraryPanel({
@@ -124,7 +115,6 @@ export function MediaLibraryPanel({
               <option value="project">Project Screenshot</option>
               <option value="logo">Company Logo</option>
               <option value="certificate">Certificate</option>
-              <option value="cv">CV PDF</option>
               <option value="other">Other</option>
             </select>
 
@@ -236,170 +226,5 @@ export function MediaLibraryPanel({
         </div>
       )}
     </div>
-  );
-}
-
-export function ResumeManagerPanel({
-  profile,
-  onProfileSaved,
-  onAssetUploaded,
-}: {
-  profile: Profile;
-  onProfileSaved: (next: Profile) => void;
-  onAssetUploaded: (asset: MediaAsset) => void;
-}) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [uploading, setUploading] = useState(false);
-
-  const isCustomCv =
-    Boolean(profile.cv_url) && profile.cv_url !== "/api/cv";
-
-  const handleCvUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (file.type !== "application/pdf") {
-      toast.error("Please select a PDF file.");
-      return;
-    }
-
-    setUploading(true);
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("category", "cv");
-      formData.append("auto_link", "true");
-
-      const res = await fetch("/api/admin/media", {
-        method: "POST",
-        body: formData,
-      });
-      const json = (await res.json()) as { data?: MediaAsset; error?: string };
-      if (!res.ok || !json.data) {
-        toast.error(json.error || "Failed to upload CV.");
-        return;
-      }
-
-      onAssetUploaded(json.data);
-      onProfileSaved({
-        ...profile,
-        cv_url: json.data.public_url,
-        cv_filename: file.name,
-        cv_updated_at: new Date().toISOString(),
-      });
-      toast.success(
-        "New CV uploaded. The public 'Download My CV' button now serves this PDF."
-      );
-    } catch {
-      toast.error("Failed to upload CV.");
-    } finally {
-      setUploading(false);
-      if (inputRef.current) inputRef.current.value = "";
-    }
-  };
-
-  const handleResetToGenerated = async () => {
-    try {
-      const res = await fetch("/api/admin/singletons", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          section: "profile",
-          data: {
-            ...profile,
-            cv_url: "/api/cv",
-            cv_filename: "Vishal_Kumar_Singh_CV.pdf",
-          },
-        }),
-      });
-      const json = (await res.json()) as { data?: Profile; error?: string };
-      if (!res.ok || !json.data) {
-        toast.error(json.error || "Could not reset CV link.");
-        return;
-      }
-      onProfileSaved(json.data);
-      toast.success("Switched back to live auto-generated PDF CV.");
-    } catch {
-      toast.error("Could not update CV settings.");
-    }
-  };
-
-  return (
-    <Card>
-      <CardContent className="space-y-6 p-6">
-        <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)]/60 p-5 sm:flex-row sm:items-center">
-          <div className="flex items-start gap-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
-              <FileText className="h-6 w-6" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-[var(--text-primary)]">
-                  {profile.cv_filename || "Vishal_Kumar_Singh_CV.pdf"}
-                </h3>
-                <Badge variant={isCustomCv ? "success" : "accent"}>
-                  {isCustomCv ? "Uploaded PDF" : "Live Auto-Generated PDF"}
-                </Badge>
-              </div>
-              <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                {isCustomCv
-                  ? "Visitors clicking 'Download My CV' receive your uploaded PDF file."
-                  : "Currently serving a live PDF generated from your portfolio database until you upload a custom PDF."}
-              </p>
-              {profile.cv_updated_at && (
-                <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-                  Latest CV update: {formatDateTime(profile.cv_updated_at)}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <a
-            href="/api/cv"
-            download={profile.cv_filename || "Vishal_Kumar_Singh_CV.pdf"}
-          >
-            <Button variant="outline" size="sm" className="gap-1.5">
-              <Download className="h-3.5 w-3.5" />
-              Test Download
-            </Button>
-          </a>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <input
-            ref={inputRef}
-            type="file"
-            accept="application/pdf"
-            className="hidden"
-            onChange={handleCvUpload}
-          />
-          <Button
-            type="button"
-            disabled={uploading}
-            onClick={() => inputRef.current?.click()}
-            className="gap-2"
-          >
-            {uploading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Upload className="h-4 w-4" />
-            )}
-            {uploading ? "Uploading PDF..." : "Upload New CV (PDF)"}
-          </Button>
-
-          {isCustomCv && (
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={handleResetToGenerated}
-              className="gap-1.5"
-            >
-              <RotateCcw className="h-4 w-4" />
-              Use Auto-Generated PDF Instead
-            </Button>
-          )}
-        </div>
-      </CardContent>
-    </Card>
   );
 }

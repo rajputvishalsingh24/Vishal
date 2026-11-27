@@ -412,10 +412,14 @@ async function fetchPortfolioRaw(includeHidden: boolean): Promise<{
         (skillsRes.data as SkillCategory[] | null)?.length || hasDbRows
           ? ((skillsRes.data as SkillCategory[] | null) ?? [])
           : SEED_PORTFOLIO_DATA.skills,
-      education:
+      education: (
         (educationRes.data as EducationItem[] | null)?.length || hasDbRows
           ? ((educationRes.data as EducationItem[] | null) ?? [])
-          : SEED_PORTFOLIO_DATA.education,
+          : SEED_PORTFOLIO_DATA.education
+      ).map((edu) => ({
+        ...edu,
+        score: "",
+      })),
       interests:
         (interestsRes.data as InterestItem[] | null)?.length || hasDbRows
           ? ((interestsRes.data as InterestItem[] | null) ?? [])

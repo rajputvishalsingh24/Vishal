@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { revalidatePath } from "next/cache";
 import { requireAdminApi } from "@/lib/auth";
-import { recordNotification } from "@/lib/admin-audit";
 import type { MediaCategory } from "@/types/portfolio";
 
 const ALLOWED_IMAGE_TYPES = new Set([
@@ -16,12 +15,10 @@ const ALLOWED_CATEGORIES = new Set<MediaCategory>([
   "project",
   "logo",
   "certificate",
-  "cv",
   "other",
 ]);
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const MAX_PDF_BYTES = 10 * 1024 * 1024;
 const BUCKET_NAME = "portfolio-media";
 
 export async function GET() {
@@ -60,20 +57,7 @@ export async function POST(request: NextRequest) {
   const isPdf = file.type === "application/pdf";
   const isImage = ALLOWED_IMAGE_TYPES.has(file.type);
 
-  if (category === "cv") {
-    if (!isPdf) {
-      return NextResponse.json(
-        { error: "CV uploads must be a PDF file." },
-        { status: 400 }
-      );
-    }
-    if (file.size > MAX_PDF_BYTES) {
-      return NextResponse.json(
-        { error: "CV PDF must be 10 MB or smaller." },
-        { status: 400 }
-      );
-    }
-  } else if (!isImage && !isPdf) {
+  if (!isImage && !isPdf) {
     return NextResponse.json(
       {
         error:
@@ -129,7 +113,7 @@ export async function POST(request: NextRequest) {
   }
 
   const autoLink = String(formData.get("auto_link") || "true") === "true";
-  if (autoLink && (category === "profile" || category === "cv")) {
+  if (autoLink && category === "profile") {
     const { data: existingProfile } = await auth.supabase
       .from("profile")
       .select("id")
@@ -137,24 +121,10 @@ export async function POST(request: NextRequest) {
       .maybeSingle();
 
     if (existingProfile?.id) {
-      const nowIso = new Date().toISOString();
-      const updateFields =
-        category === "profile"
-          ? { profile_image_url: publicUrl }
-          : { cv_url: publicUrl, cv_filename: file.name, cv_updated_at: nowIso };
-
       await auth.supabase
         .from("profile")
-        .update(updateFields)
+        .update({ profile_image_url: publicUrl })
         .eq("id", existingProfile.id);
-    }
-
-    if (category === "cv") {
-      await recordNotification(auth.supabase, {
-        type: "cv_replaced",
-        title: "Resume / CV replaced",
-        message: `Uploaded new CV "${file.name}" and updated public download link.`,
-      });
     }
   }
 
